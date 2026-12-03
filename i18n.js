@@ -239,12 +239,14 @@ I18N.JS — армянский / русский интерфейс ArmLexPrep.
     if (rootNode.nodeType === 3) { translateText(rootNode); return; }
     if (rootNode.nodeType !== 1 && rootNode.nodeType !== 9 && rootNode.nodeType !== 11) return;
     if (rootNode.nodeType === 1) {
+      if (rootNode.tagName === 'TEXTAREA' && rootNode.parentNode && !skipEl(rootNode.parentNode)) { translateAttrs(rootNode); return; }
       if (skipEl(rootNode)) return;
       translateAttrs(rootNode);
     }
     var walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         if (n.nodeType === 1) {
+          if (n.tagName === 'TEXTAREA' && !n.hasAttribute('data-no-i18n')) { translateAttrs(n); return NodeFilter.FILTER_REJECT; }
           if (SKIP_TAGS[n.tagName] || n.hasAttribute('data-no-i18n') || n.isContentEditable) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
@@ -287,7 +289,8 @@ I18N.JS — армянский / русский интерфейс ArmLexPrep.
       if (r.type === 'characterData') {
         translateText(r.target);
       } else if (r.type === 'attributes') {
-        if (r.target.nodeType === 1 && !skipEl(r.target)) translateAttrs(r.target);
+        var t = r.target;
+        if (t.nodeType === 1 && (t.tagName === 'TEXTAREA' ? !skipEl(t.parentNode) : !skipEl(t))) translateAttrs(t);
       } else {
         for (var j = 0; j < r.addedNodes.length; j++) translateTree(r.addedNodes[j]);
       }
